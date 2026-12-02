@@ -1,0 +1,30 @@
+meta {
+  name: API-04 Создать объект с неполными данными
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/equipment
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "inventory_number": "INV-1002"
+  }
+}
+
+tests {
+  test("Код ответа 422", function() {
+    expect(res.getStatus()).to.equal(422);
+  });
+  test("В ошибке указано поле name", function() {
+    expect(JSON.stringify(res.getBody().detail)).to.contain("name");
+  });
+}

@@ -1,0 +1,17 @@
+meta {
+  name: API-10 Проверка, что объект удалён
+  type: http
+  seq: 10
+}
+
+get {
+  url: {{baseUrl}}/equipment/{{createdId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Код ответа 404", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

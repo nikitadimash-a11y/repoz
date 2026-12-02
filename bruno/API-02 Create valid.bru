@@ -1,0 +1,40 @@
+meta {
+  name: API-02 Создать объект (корректные данные)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/equipment
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Проектор Epson",
+    "inventory_number": "INV-1001",
+    "status": "available"
+  }
+}
+
+script:post-response {
+  if (res.getBody() && res.getBody().id !== undefined) {
+    bru.setVar("createdId", res.getBody().id);
+  }
+}
+
+tests {
+  test("Код ответа 201", function() {
+    expect(res.getStatus()).to.equal(201);
+  });
+  test("Есть id и переданные поля", function() {
+    expect(res.getBody()).to.have.property("id");
+    expect(res.getBody().name).to.equal("Проектор Epson");
+    expect(res.getBody().inventory_number).to.equal("INV-1001");
+  });
+}

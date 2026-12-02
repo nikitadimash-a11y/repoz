@@ -1,0 +1,21 @@
+meta {
+  name: API-03 Получить один объект
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/equipment/{{createdId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Код ответа 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Вернулся созданный объект", function() {
+    expect(String(res.getBody().id)).to.equal(String(bru.getVar("createdId")));
+    expect(res.getBody().name).to.equal("Проектор Epson");
+  });
+}

@@ -1,0 +1,20 @@
+meta {
+  name: P-02 Получить объект после перезапуска
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/equipment/{{persistId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Код ответа 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Данные сохранились", function() {
+    expect(res.getBody().inventory_number).to.equal("INV-2001");
+  });
+}

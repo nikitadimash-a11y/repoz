@@ -1,0 +1,31 @@
+meta {
+  name: API-08 Повторный инвентарный номер
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/equipment
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Ещё один проектор",
+    "inventory_number": "INV-1001"
+  }
+}
+
+tests {
+  test("Код ответа 409", function() {
+    expect(res.getStatus()).to.equal(409);
+  });
+  test("Сообщение о дубликате", function() {
+    expect(res.getBody().detail).to.contain("already exists");
+  });
+}

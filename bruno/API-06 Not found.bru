@@ -1,0 +1,20 @@
+meta {
+  name: API-06 Несуществующий id
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/equipment/{{missingId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Код ответа 404", function() {
+    expect(res.getStatus()).to.equal(404);
+  });
+  test("Сообщение Equipment not found", function() {
+    expect(res.getBody().detail).to.equal("Equipment not found");
+  });
+}

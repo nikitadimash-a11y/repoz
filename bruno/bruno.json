@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "College API - Docker практика",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

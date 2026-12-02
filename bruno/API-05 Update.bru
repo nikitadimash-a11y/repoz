@@ -1,0 +1,33 @@
+meta {
+  name: API-05 Изменить объект
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/equipment/{{createdId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "name": "Проектор Epson EB-X49",
+    "inventory_number": "INV-1001",
+    "status": "in_repair"
+  }
+}
+
+tests {
+  test("Код ответа 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Значения обновились", function() {
+    expect(res.getBody().name).to.equal("Проектор Epson EB-X49");
+    expect(res.getBody().status).to.equal("in_repair");
+  });
+}

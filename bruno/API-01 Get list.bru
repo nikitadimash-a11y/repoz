@@ -1,0 +1,21 @@
+meta {
+  name: API-01 Получить список
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/equipment
+  body: none
+  auth: none
+}
+
+tests {
+  test("Код ответа 200", function() {
+    expect(res.getStatus()).to.equal(200);
+  });
+  test("Ответ - непустой массив", function() {
+    expect(res.getBody()).to.be.an("array");
+    expect(res.getBody().length).to.be.above(0);
+  });
+}

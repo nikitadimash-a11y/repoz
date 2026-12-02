@@ -1,0 +1,17 @@
+meta {
+  name: API-07 Проверка заголовка Content-Type
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/equipment
+  body: none
+  auth: none
+}
+
+tests {
+  test("Content-Type = application/json", function() {
+    expect(res.getHeader("content-type")).to.contain("application/json");
+  });
+}

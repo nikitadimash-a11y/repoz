@@ -1,0 +1,17 @@
+meta {
+  name: API-09 Удалить объект
+  type: http
+  seq: 9
+}
+
+delete {
+  url: {{baseUrl}}/equipment/{{createdId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("Код ответа 204", function() {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
