@@ -1,0 +1,3 @@
+POSTGRES_USER=college
+POSTGRES_PASSWORD=college_pass
+POSTGRES_DB=college
