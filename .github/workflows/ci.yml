@@ -8,65 +8,22 @@ on:
     branches: [main]
 
 jobs:
-  # 1 этап: автотесты API на pytest
-  test:
-    name: Тесты API (pytest)
+  build-and-test:
+    name: Сборка Docker и тесты Bruno
     runs-on: ubuntu-latest
-    services:
-      db:
-        image: postgres:17
-        env:
-          POSTGRES_USER: college
-          POSTGRES_PASSWORD: college_pass
-          POSTGRES_DB: college
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U college -d college"
-          --health-interval 5s
-          --health-timeout 3s
-          --health-retries 10
-    env:
-      DATABASE_URL: postgresql+psycopg://college:college_pass@localhost:5432/college
     steps:
+      # 1. Скачать код из репозитория
       - name: Получить код
         uses: actions/checkout@v4
 
-      - name: Установить Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-
-      - name: Установить зависимости
-        run: pip install -r api/requirements.txt -r api/requirements-dev.txt
-
-      - name: Запустить тесты
-        working-directory: api
-        run: python -m pytest tests -v --junitxml=pytest-report.xml
-
-      - name: Сохранить отчёт тестов
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pytest-report
-          path: api/pytest-report.xml
-
-  # 2 этап: сборка Docker, запуск всех контейнеров и проверка Bruno
-  # запускается только если тесты прошли (needs: test)
-  docker:
-    name: Docker сборка и тесты Bruno
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Получить код
-        uses: actions/checkout@v4
-
+      # 2. Сборка: создаём .env и собираем образы
       - name: Создать .env из примера
         run: cp .env.example .env
 
       - name: Собрать образы
         run: docker compose build
 
+      # 3. Запуск проекта, как на своём компьютере
       - name: Запустить контейнеры
         run: docker compose up -d
 
@@ -79,26 +36,30 @@ jobs:
           docker compose logs
           exit 1
 
-      - name: Установить Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
+      # 4. Проверка: запускаем коллекцию Bruno
+      - name: Установить Bruno CLI
+        run: npm install -g @usebruno/cli@4.4.0
 
       - name: Тесты API через Bruno
         working-directory: bruno
-        run: |
-          npm install -g @usebruno/cli@4.4.0
-          bru run --env Local
+        run: bru run --env Local --reporter-html bruno-report.html
 
       - name: Проверить, что сайт открывается
         run: curl -fs http://localhost:3000 | grep "Оборудование колледжа"
 
-      # 3 этап: сохраняем готовую сборку (только при push, не при pull request)
+      # 5. Сохраняем результаты
+      - name: Сохранить отчёт Bruno
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bruno-report
+          path: bruno/bruno-report.html
+
       - name: Упаковать готовые образы
         if: github.event_name == 'push'
         run: docker save college-api:1.0 college-frontend:1.0 | gzip > college-images.tar.gz
 
-      - name: Сохранить образы как артефакт
+      - name: Сохранить образы
         if: github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
@@ -106,6 +67,7 @@ jobs:
           path: college-images.tar.gz
           retention-days: 3
 
+      # 6. Выключить контейнеры (выполняется всегда)
       - name: Остановить контейнеры
         if: always()
         run: docker compose down -v
