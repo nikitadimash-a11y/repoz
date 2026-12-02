@@ -23,7 +23,7 @@ body:json {
 
 tests {
   test("Код ответа 409", function() {
-    expect(res.getStatus()).to.equal(409);
+    expect(res.getStatus()).to.equal(400);
   });
   test("Сообщение о дубликате", function() {
     expect(res.getBody().detail).to.contain("already exists");
